@@ -1,6 +1,6 @@
 // A small plotting helper that draws SVG graphs with a hover readout.
 
-const WIDTH = 860;
+const DEFAULT_WIDTH = 860;
 const MARGIN = { top: 14, right: 24, bottom: 52, left: 74 };
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -28,14 +28,14 @@ function drawMark(parent, kind, x, y, color, size) {
 /**
  * Draw a graph inside `container`, replacing what was there.
  *
- * options: title, label, x: {min, max, ticks: [[value, text]], title}, y: {same}, height,
+ * options: title, label, x: {min, max, ticks: [[value, text]], title}, y: {same}, width, height,
  *   series: [{kind: "line" | "area" | "dots" | "x", name, color, points: [[x, y]],
  *             width, dash, size, legend, hover}],
  *   guides: [x], notes: [{x, y, lines, below, gap, anchor, dx}], describeX(x), describeY(y)
  */
 export function drawPlot(container, options) {
-  const { x, y, series, height = 340 } = options;
-  const right = WIDTH - MARGIN.right;
+  const { x, y, series, width = DEFAULT_WIDTH, height = 340 } = options;
+  const right = width - MARGIN.right;
   const bottom = height - MARGIN.bottom;
   const toX = (v) => MARGIN.left + ((v - x.min) / (x.max - x.min)) * (right - MARGIN.left);
   const toY = (v) => bottom - ((v - y.min) / (y.max - y.min)) * (bottom - MARGIN.top);
@@ -68,7 +68,7 @@ export function drawPlot(container, options) {
   }
 
   const svg = document.createElementNS(SVG, "svg");
-  svg.setAttribute("viewBox", `0 0 ${WIDTH} ${height}`);
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", options.label);
   container.append(svg);
@@ -121,10 +121,10 @@ export function drawPlot(container, options) {
     }, line));
   }
 
-  addHover(container, svg, options, { toX, toY, bottom, right });
+  addHover(container, svg, options, { toX, toY, bottom, right, width });
 }
 
-function addHover(container, svg, options, { toX, toY, bottom, right }) {
+function addHover(container, svg, options, { toX, toY, bottom, right, width }) {
   const readable = options.series.filter((s) => s.kind !== "area" && s.hover !== false && s.points.length);
   if (!readable.length || !options.describeX) return;
 
@@ -141,7 +141,7 @@ function addHover(container, svg, options, { toX, toY, bottom, right }) {
 
   svg.addEventListener("pointermove", (event) => {
     const box = svg.getBoundingClientRect();
-    const px = ((event.clientX - box.left) / box.width) * WIDTH;
+    const px = ((event.clientX - box.left) / box.width) * width;
     const target = min + ((px - MARGIN.left) / (right - MARGIN.left)) * (max - min);
     if (target < min || target > max) return hide();
 
@@ -171,7 +171,7 @@ function addHover(container, svg, options, { toX, toY, bottom, right }) {
     });
     tip.replaceChildren(title, ...lines);
     tip.hidden = false;
-    const at = (toX(nearest) / WIDTH) * box.width;
+    const at = (toX(nearest) / width) * box.width;
     tip.style.left = `${at > box.width / 2 ? at - tip.offsetWidth - 12 : at + 12}px`;
     tip.style.top = `${box.top - container.getBoundingClientRect().top + 16}px`;
   });

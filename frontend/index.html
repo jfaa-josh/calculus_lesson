@@ -138,18 +138,13 @@
         <div id="plot-integral-miles"></div>
         <p id="integral-note" class="big-idea" hidden>The area under the speed line <strong>is</strong> the miles. Drag the car and watch them add up!</p>
       </div>
-      <div class="step" data-step="opposites">
-        <h2>Two gauges, one drive</h2>
-        <p>Every car shows you <strong>how far</strong> and <strong>how fast</strong>. What if one gauge broke?</p>
-        <div class="gauges">
-          <div class="gauge" id="gauge-miles"></div>
-          <div class="gauge" id="gauge-speed"></div>
-        </div>
-        <div class="controls center" role="group" aria-label="Break a gauge">
-          <button type="button" data-broken="speed">Break the speed gauge</button>
-          <button type="button" data-broken="miles">Break the miles gauge</button>
-        </div>
-        <p id="gauge-note" class="big-idea" aria-live="polite"></p>
+      <div class="step" data-step="match">
+        <h2>Guess the match</h2>
+        <p id="match-question"></p>
+        <div id="plot-match"></div>
+        <div class="choices" id="match-choices" role="group" aria-label="Choose a graph"></div>
+        <p id="match-note" class="big-idea" aria-live="polite" hidden></p>
+        <button type="button" class="action" id="match-flip" hidden>Now flip it!</button>
       </div>
       <div class="step" data-step="why">
         <h2 class="huge">So, why do we need calculus for this?</h2>

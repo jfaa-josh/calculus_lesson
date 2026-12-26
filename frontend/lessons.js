@@ -326,36 +326,106 @@ function drawIntegral(end) {
   });
 }
 
-// Two dashboard gauges that show the same drive. Either one can be "broken".
-const GAUGE_NOTES = {
-  none: "One gauge shows miles. The other shows speed. Try breaking one!",
-  speed: "Watch how fast the miles go up, and you still know your <strong>speed</strong>. That's the <strong>derivative</strong>!",
-  miles: "Add up your speed, minute by minute, and you still know your <strong>miles</strong>. That's the <strong>integral</strong>!",
+// Three simple drives: [minutes, value] corners of each graph.
+const DRIVES = {
+  slow: {
+    speed: [[0, 20], [60, 20]], miles: [[0, 0], [60, 20]],
+    speedText: "a low flat line", milesText: "a gentle climb",
+  },
+  fast: {
+    speed: [[0, 60], [60, 60]], miles: [[0, 0], [60, 60]],
+    speedText: "a high flat line", milesText: "a steep climb",
+  },
+  stop: {
+    speed: [[0, 60], [20, 60], [20, 0], [40, 0], [40, 60], [60, 60]], miles: [[0, 0], [20, 20], [40, 20], [60, 40]],
+    speedText: "high, then zero, then high again", milesText: "a climb, then flat, then another climb",
+  },
 };
 
-function drawGauges(broken, minutes) {
-  const miles = milesAt(minutes);
-  const angle = Math.PI * (1 - speed / 80);
-  const tip = [100 + 68 * Math.cos(angle), 100 - 68 * Math.sin(angle)];
-  const card = (id, name, question, picture) => {
-    byId(id).classList.toggle("broken", broken === name);
-    byId(id).innerHTML = `<h3>${question}</h3>${broken === name ? '<div class="crack" role="img" aria-label="Broken gauge">?</div>' : picture}`;
-  };
-  card("gauge-miles", "miles", "How far?", `<div class="odometer">${miles.toFixed(1).padStart(4, "0")}</div><p>miles, after ${Math.round(minutes)} minutes</p>`);
-  card("gauge-speed", "speed", "How fast?", `
-    <svg viewBox="0 0 200 116" aria-hidden="true">
-      <path d="M20,100A80,80 0 0 1 180,100" fill="none" stroke="#c9c0f3" stroke-width="16"/>
-      <line x1="100" y1="100" x2="${tip[0]}" y2="${tip[1]}" stroke="${VIOLET}" stroke-width="6" stroke-linecap="round"/>
-      <circle cx="100" cy="100" r="9" fill="${VIOLET}"/>
-    </svg><p>${speed} miles per hour</p>`);
+const PUZZLES = [
+  {
+    key: "matchSpeed", given: "miles", choose: "speed", answer: "stop", order: ["fast", "stop", "slow"],
+    question: "Here are the <strong>miles</strong> for one drive. Which <strong>speed</strong> graph goes with it?",
+    right: "<strong>Yes!</strong> Steep miles mean fast. Flat miles mean stopped. Speed is the <strong>derivative</strong> of miles.",
+    wrong: {
+      fast: "Not quite. This car never stops. What is the car doing when the miles are flat?",
+      slow: "Not quite. This car never stops. What is the car doing when the miles are flat?",
+    },
+  },
+  {
+    key: "matchMiles", given: "speed", choose: "miles", answer: "fast", order: ["slow", "stop", "fast"],
+    question: "Now here is the <strong>speed</strong>. Which <strong>miles</strong> graph goes with it?",
+    right: "<strong>Yes!</strong> 60 miles per hour for an hour adds up to 60 miles. Miles are the <strong>integral</strong> of speed.",
+    wrong: {
+      slow: "Not quite. This car only goes 20 miles in an hour. How far would 60 miles per hour take you?",
+      stop: "Not quite. These miles go flat, so this car stopped. Does the speed ever drop to zero?",
+    },
+  },
+];
+// These start fresh on every visit. Only the unlocked Next button is remembered.
+let puzzle = 0;
+let guess = null;
+let found = false; // this puzzle's answer was found during this visit
+
+function drawMatchGraph(container, drive, kind, extra) {
+  const miles = kind === "miles";
+  drawPlot(container, {
+    label: `${miles ? "Miles" : "Speed"} graph: ${DRIVES[drive][`${kind}Text`]}`,
+    x: { ...HOUR_AXIS, ticks: ticksBetween(0, 60, 20) },
+    y: { min: 0, max: 80, ticks: ticksBetween(0, 80, 20), title: miles ? "Miles driven" : "Miles per hour" },
+    series: [{ kind: "line", name: kind, color: miles ? BLUE : VIOLET, width: 5, points: DRIVES[drive][kind] }],
+    ...extra,
+  });
 }
 
-function startGauges(broken) {
-  for (const button of document.querySelectorAll("[data-broken]")) {
-    button.setAttribute("aria-pressed", String(button.dataset.broken === broken));
+function drawMatch() {
+  const { given, choose, answer, order, question, right, wrong } = PUZZLES[puzzle];
+  const correct = guess === answer;
+  byId("match-question").innerHTML = question;
+  drawMatchGraph(byId("plot-match"), answer, given, {
+    height: 260, title: given === "miles" ? "Integral: miles driven" : "Derivative: speed",
+  });
+  byId("match-choices").replaceChildren(...order.map((drive, index) => {
+    const button = document.createElement("button");
+    const picture = document.createElement("span");
+    const caption = document.createElement("span");
+    const mark = drive !== guess ? "" : correct ? "right" : "wrong";
+    button.type = "button";
+    button.className = mark;
+    button.dataset.drive = drive;
+    caption.textContent = `${{ right: "✓ ", wrong: "✗ " }[mark] ?? ""}${"ABC"[index]}`;
+    drawMatchGraph(picture, drive, choose, { width: 320, height: 210 });
+    button.append(caption, picture);
+    button.addEventListener("click", () => chooseMatch(drive));
+    return button;
+  }));
+  byId("match-note").hidden = !guess;
+  byId("match-note").innerHTML = correct ? right : wrong[guess] ?? "";
+  byId("match-flip").hidden = !found || puzzle === PUZZLES.length - 1;
+}
+
+function chooseMatch(drive) {
+  const { key, answer } = PUZZLES[puzzle];
+  guess = drive;
+  if (drive === answer) {
+    found = true;
+    finish(key, drawMatch);
+  } else {
+    drawMatch();
   }
-  byId("gauge-note").innerHTML = GAUGE_NOTES[broken ?? "none"];
-  animate(8000, (p) => drawGauges(broken, p * 60), () => {});
+  byId("match-choices").querySelector(`[data-drive="${drive}"]`).focus({ preventScroll: true });
+}
+
+function startMatch(index = 0) {
+  puzzle = index;
+  guess = null;
+  found = false;
+  drawMatch();
+}
+
+function flipMatch() {
+  startMatch(1);
+  window.scrollTo({ top: 0 });
 }
 
 // ---------- Tab 7: Why calculus? ----------
@@ -508,7 +578,7 @@ const drawings = {
   validate: drawValidate,
   drive: drawSpeedControl,
   derivative: drawDerivative,
-  opposites: () => startGauges(null),
+  match: () => startMatch(),
   integral: () => drawIntegral(state.done.integral ? 60 : 0),
   "real-car": () => drawCarSpeed(byId("plot-real-car")),
   integrate: drawIntegrateCar,
@@ -537,6 +607,7 @@ export function waitingFor(name) {
   if (name === "validate" && state.choice !== "sine") return "Go back and try a different equation.";
   if (name === "derivative" && !done.derivative) return 'Press "Take the derivative" to keep going.';
   if (name === "integral" && !done.integral) return 'Press "Integrate" to keep going.';
+  if (name === "match" && !(done.matchSpeed && done.matchMiles)) return "Find both matches to keep going.";
   if (name === "integrate" && !done.car) return 'Press "Integrate" to keep going.';
   return null;
 }
@@ -566,9 +637,7 @@ export async function setUpLessons(navigation) {
       else drawSpeedControl();
     });
   }
-  for (const button of document.querySelectorAll("[data-broken]")) {
-    button.addEventListener("click", () => startGauges(button.dataset.broken));
-  }
+  byId("match-flip").addEventListener("click", flipMatch);
   byId("show-derivative").addEventListener("click", () => finish("derivative", drawDerivative));
   byId("show-integral").addEventListener("click", () => {
     byId("show-integral").disabled = true;
