@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculus for Kids</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Calculus for Kids</h1>
+    <p>Calculus is the math of how things change.</p>
+  </header>
+
+  <!-- To add a lesson: add a tab button here and a matching section below. -->
+  <div class="tabs" role="tablist" aria-label="Lessons">
+    <button role="tab" id="tab-1" aria-controls="lesson-1" aria-selected="true">Lesson 1</button>
+    <button role="tab" id="tab-2" aria-controls="lesson-2" aria-selected="false" tabindex="-1">Lesson 2</button>
+    <button role="tab" id="tab-3" aria-controls="lesson-3" aria-selected="false" tabindex="-1">Lesson 3</button>
+  </div>
+
+  <main>
+    <section role="tabpanel" id="lesson-1" aria-labelledby="tab-1">
+      <h2>Lesson 1</h2>
+    </section>
+
+    <section role="tabpanel" id="lesson-2" aria-labelledby="tab-2" hidden>
+      <h2>Lesson 2</h2>
+    </section>
+
+    <section role="tabpanel" id="lesson-3" aria-labelledby="tab-3" hidden>
+      <h2>Lesson 3</h2>
+    </section>
+  </main>
+</body>
+</html>
