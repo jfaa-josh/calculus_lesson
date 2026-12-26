@@ -1,64 +1,26 @@
 # Calculus for Kids
 
-A small website that teaches calculus to kids. It runs on your own computer, and each tab on the page is a lesson. The three lessons are blank for now.
+A small website that teaches calculus to kids. It runs on your own computer.
 
-## What you need
+## First time only
 
-- Python 3 (built and tested with Python 3.13)
-- A web browser
+Install Python from <https://www.python.org/downloads/>. On Windows, if the installer shows an **Add python.exe to PATH** box, check it.
 
-There are no other packages to install.
+## Start the website
 
-## Load the website
-
-1. Open a terminal in this folder. In VS Code, open the folder and choose **Terminal > New Terminal**.
-2. Run:
+1. Open this folder on your computer.
+2. Right-click an empty space in the folder and choose **Open in Terminal**. A window for typing commands opens.
+3. Type this and press **Enter**:
 
    ```
-   python src/server.py
+   python main.py
    ```
 
-3. The website opens in your browser. If it doesn't, go to <http://127.0.0.1:8000>.
+The website opens in your browser. If it doesn't, go to <http://127.0.0.1:8000>.
 
-Keep the terminal open while you use the website. To stop it, press **Ctrl+C** in the terminal.
+Keep the terminal window open while you use the website. Close it when you're done.
 
-Only the computer running the website can open it. Other devices can't reach it.
+## If it doesn't start
 
-## Use the lessons
-
-Click a tab to open that lesson. You can also select a tab and use the left and right arrow keys to move between lessons.
-
-## Change the lessons
-
-The lessons are in `frontend/index.html`. Add your content below the lesson's heading, save the file, and refresh the browser. You don't need to restart the website.
-
-To add a lesson, copy an existing tab button and its matching `<section>`, then give both copies the next number. For Lesson 4:
-
-```html
-<button role="tab" id="tab-4" aria-controls="lesson-4" aria-selected="false" tabindex="-1">Lesson 4</button>
-```
-
-```html
-<section role="tabpanel" id="lesson-4" aria-labelledby="tab-4" hidden>
-  <h2>Lesson 4</h2>
-</section>
-```
-
-## Fix common problems
-
-**"Could not use port 8000"**: the website may already be running in another terminal, or another program is using that port. Stop the other copy, or choose a different port:
-
-```
-python src/server.py --port 8001
-```
-
-**"python" is not recognized**: on Windows, try `py src/server.py`. If that fails too, install Python from <https://www.python.org/downloads/>.
-
-## What's in this folder
-
-| Path | What it does |
-|---|---|
-| `src/server.py` | Runs the website |
-| `frontend/index.html` | The page, tabs and lessons |
-| `frontend/style.css` | Colors and layout |
-| `frontend/app.js` | Switches between tabs |
+- **"Python was not found" or "python is not recognized"**: type `py main.py` instead. If that fails too, install Python again using the step above.
+- **"Could not use port 8000"**: the website may already be running, so try <http://127.0.0.1:8000> in your browser. If it isn't there, type `python main.py --port 8001`.

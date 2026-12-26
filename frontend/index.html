@@ -6,33 +6,219 @@
   <title>Calculus for Kids</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <header>
     <h1>Calculus for Kids</h1>
-    <p>Calculus is the math of how things change.</p>
   </header>
 
-  <!-- To add a lesson: add a tab button here and a matching section below. -->
-  <div class="tabs" role="tablist" aria-label="Lessons">
-    <button role="tab" id="tab-1" aria-controls="lesson-1" aria-selected="true">Lesson 1</button>
-    <button role="tab" id="tab-2" aria-controls="lesson-2" aria-selected="false" tabindex="-1">Lesson 2</button>
-    <button role="tab" id="tab-3" aria-controls="lesson-3" aria-selected="false" tabindex="-1">Lesson 3</button>
-  </div>
+  <!-- Each section is a tab. Each "step" inside it is one screen, in order. -->
+  <div class="tabs" role="tablist" aria-label="Lessons"></div>
 
   <main>
-    <section role="tabpanel" id="lesson-1" aria-labelledby="tab-1">
-      <h2>Lesson 1</h2>
+    <section data-title="Problem framing">
+      <div class="step" data-step="awesome">
+        <h2 class="huge">DUDE! CALCULUS IS AWESOME!!</h2>
+        <p class="subtitle">Some adults don't know that calculus is also some gross stuff that forms on your teeth if you don't brush... but let's not go there.</p>
+      </div>
+      <div class="step" data-step="question">
+        <h2>Here's our mystery</h2>
+        <p>Summer days are long. Winter days are short.</p>
+        <div class="day-bars" role="img" aria-label="A summer day has more daylight than a winter day">
+          <span>Summer</span><div class="day-bar"><i style="width: 63%">☀️ daylight</i></div>
+          <span>Winter</span><div class="day-bar"><i style="width: 37%">☀️ daylight</i></div>
+        </div>
+        <p class="big-idea"><strong>How fast does the length of a day change?</strong> Is it the same speed all year?</p>
+        <p>We'll use calculus to find out.</p>
+      </div>
     </section>
 
-    <section role="tabpanel" id="lesson-2" aria-labelledby="tab-2" hidden>
-      <h2>Lesson 2</h2>
+    <section data-title="Overview">
+      <div class="step" data-step="overview">
+        <h2>Our plan</h2>
+        <ol class="path">
+          <li><b>👀 Observe</b> Collect some real data.</li>
+          <li><b>✏️ Model</b> Find an equation that matches it.</li>
+          <li><b>✅ Check</b> See if the equation predicts new days.</li>
+          <li><b>🚀 Use calculus</b> Find how fast the days change.</li>
+        </ol>
+      </div>
     </section>
 
-    <section role="tabpanel" id="lesson-3" aria-labelledby="tab-3" hidden>
-      <h2>Lesson 3</h2>
+    <section data-title="Data collection">
+      <div class="step" data-step="scientist">
+        <h2>Be a scientist</h2>
+        <p>Scientists and engineers watch the real world and write down what they see. That's <strong>collecting data</strong>.</p>
+        <p>Then they use math, including CALCULUS (AWESOME), to describe it.</p>
+        <p class="big-idea">With the right math, you can predict things <strong>nobody has seen yet</strong>.</p>
+      </div>
+      <div class="step" data-step="stopwatch">
+        <h2>How do you measure a day?</h2>
+        <p>Imagine sitting outside with a stopwatch. Start it when the sun comes up. Stop it when the sun goes down.</p>
+        <div id="sun-scene"></div>
+        <label class="slider">Drag the sun across the sky
+          <input type="range" id="sun-slider" min="0" max="720" step="5" value="0">
+        </label>
+      </div>
+      <div class="step" data-step="collect">
+        <h2>Collect your data</h2>
+        <p>Pick a city. Imagine timing 30 different days there.</p>
+        <div class="controls">
+          <label>City <select id="city"></select></label>
+          <button type="button" class="action" id="collect">Collect Data</button>
+        </div>
+        <p id="collect-error" class="error" role="alert"></p>
+      </div>
+      <div class="step" data-step="observed">
+        <h2>Your data for <span class="city-name"></span></h2>
+        <p>Each <strong>×</strong> is one day you timed. Do you see a pattern?</p>
+        <div id="plot-observed"></div>
+      </div>
     </section>
+
+    <section data-title="Modeling the Observations">
+      <div class="step" data-step="patterns">
+        <h2>Math is patterns</h2>
+        <p>Math is really just a big system of number patterns. We can use those patterns to do useful things.</p>
+        <p>An <strong>equation</strong> is one pattern. If we find the equation that matches our data, calculus can do the cool stuff.</p>
+      </div>
+      <div class="step" data-step="model">
+        <h2>Which equation fits best?</h2>
+        <p>Try them all, as many times as you like.</p>
+        <div class="controls" id="equation-buttons" role="group" aria-label="Equations"></div>
+        <div class="equation" id="model-equation" aria-live="polite"></div>
+        <p id="sine-note" hidden>That's one big wave plus two tiny waves.</p>
+        <div id="plot-model"></div>
+        <button type="button" class="action" id="pick">Pick this equation</button>
+      </div>
+    </section>
+
+    <section data-title="Validate">
+      <div class="step" data-step="validate">
+        <h2>Time to test it</h2>
+        <p id="validate-intro">You timed 30 days. Can your equation predict the other 335?</p>
+        <button type="button" class="action" id="reveal">Show the other 335 days</button>
+        <div id="validate-result" aria-live="polite"></div>
+        <div id="plot-validate"></div>
+      </div>
+    </section>
+
+    <section data-title="Calculus Fundamentals">
+      <div class="step" data-step="drive">
+        <h2>Let's go for a drive</h2>
+        <p>This car never speeds up or slows down. The line shows how many miles it has gone.</p>
+        <label class="slider">Speed: <output class="speed-value"></output>
+          <input type="range" class="speed-slider" min="10" max="70" step="5">
+        </label>
+        <div id="plot-drive"></div>
+        <p>Change the speed. What happens to the line?</p>
+      </div>
+      <div class="step" data-step="derivative">
+        <h2>The derivative: how fast?</h2>
+        <p>A <strong>derivative</strong> tells you how fast something is changing.</p>
+        <button type="button" class="action" id="show-derivative">Take the derivative</button>
+        <div id="plot-derivative"></div>
+        <p id="derivative-note" class="big-idea" hidden>How fast do the miles change? That's <strong>speed</strong>! Steady speed makes a flat line.</p>
+      </div>
+      <div class="step" data-step="integral">
+        <h2>The integral: add it all up</h2>
+        <p>An <strong>integral</strong> adds up lots of tiny pieces. Start with speed and add up the miles.</p>
+        <button type="button" class="action" id="show-integral">Integrate</button>
+        <div id="plot-integral"></div>
+        <p id="integral-note" class="big-idea" hidden>The area under the speed line <strong>is</strong> the miles. We got our first graph back!</p>
+      </div>
+      <div class="step" data-step="opposites">
+        <h2>They undo each other</h2>
+        <div class="undo">
+          <div class="box miles">Miles</div>
+          <div class="arrows"><span>derivative →</span><span>← integral</span></div>
+          <div class="box speed">Speed</div>
+        </div>
+        <p>Like zipping and unzipping a jacket.</p>
+      </div>
+      <div class="step" data-step="why">
+        <h2 class="huge">So, why do we need calculus for this?</h2>
+        <p class="subtitle">50 miles per hour for 1 hour is 50 miles. You can do that in your head!</p>
+      </div>
+    </section>
+
+    <section data-title="Why calculus?">
+      <div class="step" data-step="real-car">
+        <h2>Real cars aren't that simple</h2>
+        <p>Real cars speed up and slow down. This is the speed (the derivative) of a car in traffic.</p>
+        <div id="plot-real-car"></div>
+        <p class="big-idea"><strong>How far did this car go in 1 hour?</strong> Which speed would you even multiply by?</p>
+      </div>
+      <div class="step" data-step="integrate">
+        <h2>Calculus to the rescue</h2>
+        <button type="button" class="action" id="integrate-car">Integrate</button>
+        <label class="slider" id="time-control" hidden>Drag the time: <output id="time-value"></output>
+          <input type="range" id="time-slider" min="0" max="60" step="1" value="60">
+        </label>
+        <div id="plot-car-speed"></div>
+        <div id="plot-car-miles"></div>
+        <p id="car-note" class="big-idea" hidden>The car went <strong>46 miles</strong>. THAT'S why we need calculus!</p>
+      </div>
+    </section>
+
+    <section data-title="Back to Daylength">
+      <div class="step" data-step="wave">
+        <h2>Take the derivative of our equation</h2>
+        <label class="slider">Drag the day: <output id="day-value"></output>
+          <input type="range" id="day-slider" min="1" max="365" step="1" value="60">
+        </label>
+        <p id="day-readout" class="readout"></p>
+        <div class="equation" id="sine-equation"></div>
+        <div id="plot-sine"></div>
+        <div class="equation" id="cosine-equation"></div>
+        <div id="plot-cosine"></div>
+        <p class="big-idea">The derivative of <strong>sine</strong> is called <strong>cosine</strong>. It's the same wave, shifted by a <strong>quarter</strong> of a wave.</p>
+      </div>
+      <div class="step" data-step="compare">
+        <h2>Does it match the real world?</h2>
+        <p>The dots are real days. The lines are our math.</p>
+        <div class="plots-compare"></div>
+      </div>
+      <div class="step" data-step="message">
+        <h2 class="shout">OUR MATH GOT BOTH RIGHT!</h2>
+        <p class="big-idea">Our equation predicted the days we didn't observe. Its derivative predicted <strong>how fast the days change</strong>.</p>
+        <div class="plots-compare"></div>
+      </div>
+      <div class="step" data-step="landmarks">
+        <h2>Look at the special days</h2>
+        <p>Follow the dashed lines from the top graph to the bottom one.</p>
+        <div class="plots-compare"></div>
+      </div>
+      <div class="step" data-step="thanks">
+        <h2>WOW! Look what calculus showed us</h2>
+        <ul class="findings">
+          <li>On the <strong>longest</strong> and <strong>shortest</strong> days, day length <strong>almost stops changing</strong>.</li>
+          <li>Around the <strong>middle-length</strong> days, it changes <strong>fastest</strong>: about <span id="fastest-rate"></span> minutes every day in <span class="city-name"></span>!</li>
+        </ul>
+        <p class="huge">THANK YOU CALCULUS!</p>
+      </div>
+    </section>
+
+    <div id="blocked" hidden>
+      <h2 id="blocked-title"></h2>
+      <button type="button" class="action" id="blocked-button"></button>
+    </div>
+
+    <nav class="step-nav" aria-label="Lesson steps">
+      <button type="button" id="back">← Back</button>
+      <span id="step-count"></span>
+      <button type="button" id="next" class="action"></button>
+      <p id="hint"></p>
+    </nav>
   </main>
+
+  <footer>
+    <span>Day lengths: <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</span>
+    <span>
+      <button type="button" id="unlock">Teachers: unlock all tabs</button>
+      <button type="button" id="restart">Start over</button>
+    </span>
+  </footer>
 </body>
 </html>

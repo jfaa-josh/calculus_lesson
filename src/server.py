@@ -1,15 +1,18 @@
-"""Serve the calculus lessons at http://127.0.0.1:8000.
-
-Run:  python src/server.py [--port 8000] [--no-browser]
-"""
+"""Web server for the calculus lessons. Start it by running main.py."""
 
 import argparse
+import json
 import webbrowser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from src import day_length
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+CITIES = day_length.load_cities()
+LESSONS = {city: day_length.build_lesson(minutes) for city, minutes in CITIES.items()}
 
 
 class LessonServer(ThreadingHTTPServer):
@@ -25,6 +28,27 @@ class LessonHandler(SimpleHTTPRequestHandler):
         ".css": "text/css; charset=utf-8",
         ".js": "text/javascript; charset=utf-8",
     }
+
+    def do_GET(self):
+        url = urlsplit(self.path)
+        if not url.path.startswith("/api/"):
+            return super().do_GET()
+        if url.path == "/api/cities":
+            return self.send_json(list(CITIES))
+        if url.path == "/api/observations":
+            return self.send_json(day_length.pick_observation_days())
+        city = parse_qs(url.query).get("city", [""])[0]
+        if url.path == "/api/lesson" and city in LESSONS:
+            return self.send_json(LESSONS[city])
+        self.send_error(404)
+
+    def send_json(self, data):
+        body = json.dumps(data).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def end_headers(self):
         # Make the browser check for edits on every refresh.
@@ -55,7 +79,3 @@ def main():
         print("Stopped.")
     finally:
         server.server_close()
-
-
-if __name__ == "__main__":
-    main()
