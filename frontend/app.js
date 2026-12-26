@@ -23,7 +23,7 @@ const tabs = sections.map((section, index) => {
   return tab;
 });
 
-const isOpen = (index) => state.unlocked || index <= state.reached;
+const isOpen = (index) => index <= state.reached;
 
 function moveBetweenTabs(event, index) {
   const open = tabs.map((_, i) => i).filter(isOpen);
@@ -40,17 +40,11 @@ function moveBetweenTabs(event, index) {
   tabs[target].focus();
 }
 
-// Something this step needs from an earlier tab, if it's missing.
+// The city's data can be missing if it didn't load after a refresh.
 function missing(name) {
   const needsCity = ["model", "fit", "validate", "wave", "compare", "message", "landmarks", "thanks", "observed"];
   if (needsCity.includes(name) && !loaded.lesson) {
     return { title: "First, collect some data", button: "Go to Data collection", tab: 2, step: 2 };
-  }
-  if (["fit", "validate"].includes(name) && !state.choice) {
-    return { title: "First, pick an equation", button: "Go to Modeling", tab: 3, step: 1 };
-  }
-  if (name === "validate" && !state.done.fit) {
-    return { title: "First, fit your equation", button: "Go to Fit your equation", tab: 3, step: 2 };
   }
   return null;
 }
@@ -80,7 +74,6 @@ export function render() {
     showStep(step.dataset.step);
   }
   updateNav();
-  byId("unlock").hidden = state.unlocked;
   save();
 }
 
@@ -125,10 +118,6 @@ function back() {
 
 byId("next").addEventListener("click", next);
 byId("back").addEventListener("click", back);
-byId("unlock").addEventListener("click", () => {
-  state.unlocked = true;
-  render();
-});
 byId("restart").addEventListener("click", () => {
   if (!confirm("Start over? This clears your data and progress.")) return;
   clearProgress();
