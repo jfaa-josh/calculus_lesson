@@ -42,12 +42,15 @@ function moveBetweenTabs(event, index) {
 
 // Something this step needs from an earlier tab, if it's missing.
 function missing(name) {
-  const needsCity = ["model", "validate", "wave", "compare", "message", "landmarks", "thanks", "observed"];
+  const needsCity = ["model", "fit", "validate", "wave", "compare", "message", "landmarks", "thanks", "observed"];
   if (needsCity.includes(name) && !loaded.lesson) {
     return { title: "First, collect some data", button: "Go to Data collection", tab: 2, step: 2 };
   }
-  if (name === "validate" && !state.choice) {
+  if (["fit", "validate"].includes(name) && !state.choice) {
     return { title: "First, pick an equation", button: "Go to Modeling", tab: 3, step: 1 };
+  }
+  if (name === "validate" && !state.done.fit) {
+    return { title: "First, fit your equation", button: "Go to Fit your equation", tab: 3, step: 2 };
   }
   return null;
 }

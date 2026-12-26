@@ -29,8 +29,7 @@
           <span>Summer</span><div class="day-bar"><i style="width: 63%">☀️ daylight</i></div>
           <span>Winter</span><div class="day-bar"><i style="width: 37%">☀️ daylight</i></div>
         </div>
-        <p class="big-idea"><strong>How fast does the length of a day change?</strong> Is it the same speed all year?</p>
-        <p>We'll use calculus to find out.</p>
+        <p class="big-idea">How does the <strong>length</strong> of a day change throughout the year? Let's find out how long each day is, and how fast that length <strong>changes</strong>!</p>
       </div>
     </section>
 
@@ -40,7 +39,7 @@
         <ol class="path">
           <li><b>👀 Observe</b> Collect some real data.</li>
           <li><b>✏️ Model</b> Find an equation that matches it.</li>
-          <li><b>✅ Check</b> See if the equation predicts new days.</li>
+          <li><b>✅ Check</b> See if the equation predicts new unobserved data.</li>
           <li><b>🚀 Use calculus</b> Find how fast the days change.</li>
         </ol>
       </div>
@@ -49,7 +48,7 @@
     <section data-title="Data collection">
       <div class="step" data-step="scientist">
         <h2>Be a scientist</h2>
-        <p>Scientists and engineers watch the real world and write down what they see. That's <strong>collecting data</strong>.</p>
+        <p>Scientists and engineers (and sometimes even <strong>DOCTORS!</strong>) watch the real world and write down what they see. That's <strong>collecting data</strong>.</p>
         <p>Then they use math, including CALCULUS (AWESOME), to describe it.</p>
         <p class="big-idea">With the right math, you can predict things <strong>nobody has seen yet</strong>.</p>
       </div>
@@ -85,12 +84,17 @@
       </div>
       <div class="step" data-step="model">
         <h2>Which equation fits best?</h2>
-        <p>Try them all, as many times as you like.</p>
+        <p>Try them all, as many times as you like. Then pick 1!</p>
         <div class="controls" id="equation-buttons" role="group" aria-label="Equations"></div>
-        <div class="equation" id="model-equation" aria-live="polite"></div>
-        <p id="sine-note" hidden>That's one big wave plus two tiny waves.</p>
         <div id="plot-model"></div>
-        <button type="button" class="action" id="pick">Pick this equation</button>
+        <button type="button" class="action" id="pick"></button>
+      </div>
+      <div class="step" data-step="fit">
+        <h2>Fit your equation</h2>
+        <p>Your equation is a first guess. <strong>Fitting</strong> nudges its numbers until it gets as close to the data as it can.</p>
+        <button type="button" class="action" id="fit">Fit</button>
+        <p id="fit-note" class="big-idea" aria-live="polite" hidden></p>
+        <div id="plot-fit"></div>
       </div>
     </section>
 
@@ -107,7 +111,7 @@
     <section data-title="Calculus Fundamentals">
       <div class="step" data-step="drive">
         <h2>Let's go for a drive</h2>
-        <p>This car never speeds up or slows down. The line shows how many miles it has gone.</p>
+        <p>This car never speeds up or slows down. The line shows how many miles it has gone over time.</p>
         <label class="slider">Speed: <output class="speed-value"></output>
           <input type="range" class="speed-slider" min="10" max="70" step="5">
         </label>
@@ -118,37 +122,47 @@
         <h2>The derivative: how fast?</h2>
         <p>A <strong>derivative</strong> tells you how fast something is changing.</p>
         <button type="button" class="action" id="show-derivative">Take the derivative</button>
-        <div id="plot-derivative"></div>
-        <p id="derivative-note" class="big-idea" hidden>How fast do the miles change? That's <strong>speed</strong>! Steady speed makes a flat line.</p>
+        <div id="plot-derivative-miles"></div>
+        <div class="speed-row" id="speed-row" hidden>
+          <div id="plot-derivative-speed"></div>
+          <input type="range" class="speed-slider vertical" min="10" max="70" step="5" aria-label="Speed" aria-orientation="vertical">
+        </div>
+        <p id="derivative-note" class="big-idea" hidden>How fast do the miles change? That's <strong>speed</strong>! Slide the speed up and down. What happens to the miles?</p>
       </div>
       <div class="step" data-step="integral">
         <h2>The integral: add it all up</h2>
         <p>An <strong>integral</strong> adds up lots of tiny pieces. Start with speed and add up the miles.</p>
         <button type="button" class="action" id="show-integral">Integrate</button>
-        <div id="plot-integral"></div>
-        <p id="integral-note" class="big-idea" hidden>The area under the speed line <strong>is</strong> the miles. We got our first graph back!</p>
+        <div id="plot-integral-speed"></div>
+        <input type="range" id="car-slider" min="0" max="60" step="0.1" value="0" aria-label="Drive the car through the hour">
+        <div id="plot-integral-miles"></div>
+        <p id="integral-note" class="big-idea" hidden>The area under the speed line <strong>is</strong> the miles. Drag the car and watch them add up!</p>
       </div>
       <div class="step" data-step="opposites">
-        <h2>They undo each other</h2>
-        <div class="undo">
-          <div class="box miles">Miles</div>
-          <div class="arrows"><span>derivative →</span><span>← integral</span></div>
-          <div class="box speed">Speed</div>
+        <h2>Two gauges, one drive</h2>
+        <p>Every car shows you <strong>how far</strong> and <strong>how fast</strong>. What if one gauge broke?</p>
+        <div class="gauges">
+          <div class="gauge" id="gauge-miles"></div>
+          <div class="gauge" id="gauge-speed"></div>
         </div>
-        <p>Like zipping and unzipping a jacket.</p>
+        <div class="controls center" role="group" aria-label="Break a gauge">
+          <button type="button" data-broken="speed">Break the speed gauge</button>
+          <button type="button" data-broken="miles">Break the miles gauge</button>
+        </div>
+        <p id="gauge-note" class="big-idea" aria-live="polite"></p>
       </div>
       <div class="step" data-step="why">
         <h2 class="huge">So, why do we need calculus for this?</h2>
-        <p class="subtitle">50 miles per hour for 1 hour is 50 miles. You can do that in your head!</p>
+        <p class="subtitle">50 miles per hour for 1 hour is 50 miles. You can do that in your head by multiplying speed × time!</p>
       </div>
     </section>
 
     <section data-title="Why calculus?">
       <div class="step" data-step="real-car">
         <h2>Real cars aren't that simple</h2>
-        <p>Real cars speed up and slow down. This is the speed (the derivative) of a car in traffic.</p>
+        <p>Real cars speed up and slow down. This is the speed (the derivative) of a car in traffic. It even stops for a while!</p>
         <div id="plot-real-car"></div>
-        <p class="big-idea"><strong>How far did this car go in 1 hour?</strong> Which speed would you even multiply by?</p>
+        <p class="big-idea"><strong>How far did this car go in 1 hour (60 minutes)?</strong> Which speed would you even multiply by?</p>
       </div>
       <div class="step" data-step="integrate">
         <h2>Calculus to the rescue</h2>
@@ -158,22 +172,20 @@
         </label>
         <div id="plot-car-speed"></div>
         <div id="plot-car-miles"></div>
-        <p id="car-note" class="big-idea" hidden>The car went <strong>46 miles</strong>. THAT'S why we need calculus!</p>
+        <p id="car-note" class="big-idea" hidden>The car went <strong><span id="car-total"></span> miles</strong>. THAT'S why we need calculus!</p>
       </div>
     </section>
 
     <section data-title="Back to Daylength">
       <div class="step" data-step="wave">
-        <h2>Take the derivative of our equation</h2>
+        <h2>Take the derivative of our fitted sine</h2>
         <label class="slider">Drag the day: <output id="day-value"></output>
           <input type="range" id="day-slider" min="1" max="365" step="1" value="60">
         </label>
         <p id="day-readout" class="readout"></p>
-        <div class="equation" id="sine-equation"></div>
         <div id="plot-sine"></div>
-        <div class="equation" id="cosine-equation"></div>
-        <div id="plot-cosine"></div>
-        <p class="big-idea">The derivative of <strong>sine</strong> is called <strong>cosine</strong>. It's the same wave, shifted by a <strong>quarter</strong> of a wave.</p>
+        <div id="plot-sine-derivative"></div>
+        <p class="big-idea">Where the top curve is <strong>steep</strong>, the days change fast. Where it's <strong>flat</strong>, the derivative is <strong>zero</strong>.</p>
       </div>
       <div class="step" data-step="compare">
         <h2>Does it match the real world?</h2>
@@ -182,7 +194,7 @@
       </div>
       <div class="step" data-step="message">
         <h2 class="shout">OUR MATH GOT BOTH RIGHT!</h2>
-        <p class="big-idea">Our equation predicted the days we didn't observe. Its derivative predicted <strong>how fast the days change</strong>.</p>
+        <p class="big-idea">Our fitted sine predicted the days we didn't observe. Its derivative predicted <strong>how fast the days change</strong>.</p>
         <div class="plots-compare"></div>
       </div>
       <div class="step" data-step="landmarks">

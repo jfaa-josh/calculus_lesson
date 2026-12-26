@@ -1,6 +1,6 @@
 // The student's progress. It is saved in the browser so a refresh keeps it.
 
-const KEY = "calculus-lesson-v1";
+const KEY = "calculus-lesson-v2";
 const START = {
   tab: 0, // the open tab
   step: 0, // the open step in that tab

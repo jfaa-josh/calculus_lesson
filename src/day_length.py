@@ -10,6 +10,7 @@ DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "day_length.csv"
 DAYS = 365
 OBSERVATIONS = 30
 DAYS_FROM_SEASON_START = 5
+# Spring equinox, summer solstice, fall equinox, winter solstice.
 SEASON_STARTS = [date(2025, 3, 20), date(2025, 6, 20), date(2025, 9, 22), date(2025, 12, 21)]
 DAY_NUMBERS = range(1, DAYS + 1)  # day 1 is January 1
 
@@ -46,16 +47,6 @@ def daily_change(minutes):
     return changes
 
 
-def number(value):
-    """Format with four significant figures, never in scientific notation."""
-    decimals = 3 - math.floor(math.log10(abs(value))) if value else 0
-    return f"{value:.{max(decimals, 0)}f}"
-
-
-def signed(value):
-    return f"{'−' if value < 0 else '+'} {number(abs(value))}"
-
-
 def solve(matrix, values):
     """Solve a small set of linear equations by elimination."""
     size = len(values)
@@ -77,51 +68,35 @@ def least_squares(terms, minutes):
     return solve(matrix, [sum(a * y for a, y in zip(p, minutes)) for p in columns])
 
 
-def fit_linear(minutes):
-    a, b = least_squares([lambda d: 1, lambda d: d], minutes)
+def evaluate(terms, multipliers):
+    return [sum(m * term(day) for m, term in zip(multipliers, terms)) for day in DAY_NUMBERS]
+
+
+def describe(name, fitted_name, basic_curve, fitted_curve):
+    """Describe an equation before and after fitting.
+
+    Before fitting, it is a first guess: centered on a 12-hour day and a little
+    too flat. That gives the student something to improve with the Fit button.
+    """
+    average = sum(basic_curve) / DAYS
     return {
-        "name": "Linear",
-        "equation": [f"minutes = {number(a)} {signed(b)} × day"],
-        "curve": [a + b * d for d in DAY_NUMBERS],
+        "name": name,
+        "fittedName": fitted_name,
+        "guess": [720 + 0.9 * (value - average) for value in basic_curve],
+        "curve": fitted_curve,
     }
+
+
+def fit_linear(minutes):
+    terms = [lambda d: 1, lambda d: d / DAYS]
+    curve = evaluate(terms, least_squares(terms, minutes))
+    return describe("Linear", "Fitted line", curve, curve)
 
 
 def fit_parabola(minutes):
-    # Dividing by DAYS keeps the numbers a similar size, which keeps the math accurate.
-    a, b, c = least_squares([lambda d: 1, lambda d: d / DAYS, lambda d: (d / DAYS) ** 2], minutes)
-    b, c = b / DAYS, c / DAYS**2
-    return {
-        "name": "Parabola",
-        "equation": [f"minutes = {number(a)} {signed(b)} × day {signed(c)} × day²"],
-        "curve": [a + b * d + c * d * d for d in DAY_NUMBERS],
-    }
-
-
-def fit_exponential(minutes):
-    def best_start(rate):
-        growth = [math.exp(rate * d) for d in DAY_NUMBERS]
-        return sum(g * y for g, y in zip(growth, minutes)) / sum(g * g for g in growth)
-
-    def error(rate):
-        start = best_start(rate)
-        return sum((start * math.exp(rate * d) - y) ** 2 for d, y in zip(DAY_NUMBERS, minutes))
-
-    # Narrow in on the growth rate with the smallest error.
-    low, high = -0.005, 0.005
-    for _ in range(60):
-        third = (high - low) / 3
-        if error(low + third) < error(high - third):
-            high -= third
-        else:
-            low += third
-    rate = (low + high) / 2
-    start = best_start(rate)
-    exponent = f"{'−' if rate < 0 else ''}{number(abs(rate))}"
-    return {
-        "name": "Exponential",
-        "equation": [f"minutes = {number(start)} × e^({exponent} × day)"],
-        "curve": [start * math.exp(rate * d) for d in DAY_NUMBERS],
-    }
+    terms = [lambda d: 1, lambda d: d / DAYS, lambda d: (d / DAYS) ** 2]
+    curve = evaluate(terms, least_squares(terms, minutes))
+    return describe("Parabola", "Fitted parabola", curve, curve)
 
 
 def fit_sine(minutes):
@@ -131,68 +106,29 @@ def fit_sine(minutes):
     within about half a minute.
     """
     turn = 2 * math.pi / DAYS
-    terms = [lambda d: 1]
+    terms, slopes = [lambda d: 1], [lambda d: 0]
     for k in (1, 2, 3):
-        terms.append(lambda d, k=k: math.sin(k * turn * d))
-        terms.append(lambda d, k=k: math.cos(k * turn * d))
-    average, *pairs = least_squares(terms, minutes)
-
-    waves = []  # (waves per year, height, day the wave starts)
-    for k in (1, 2, 3):
-        a, b = pairs[2 * k - 2], pairs[2 * k - 1]
-        waves.append((k, math.hypot(a, b), (math.atan2(-b, a) / (k * turn)) % (DAYS / k)))
-
-    def wave_text(kind, k, start):
-        return f"{kind}({2 * k}π × (day − {start:.1f}) / {DAYS})"
-
-    return {
-        "name": "Sine",
-        "equation": [f"minutes = {number(average)}"]
-        + [f"+ {number(h)} × {wave_text('sin', k, s)}" for k, h, s in waves],
-        "curve": [
-            average + sum(h * math.sin(k * turn * (d - s)) for k, h, s in waves)
-            for d in DAY_NUMBERS
-        ],
-        "derivativeEquation": [
-            f"{'change =' if k == 1 else '+'} {number(h * k * turn)} × {wave_text('cos', k, s)}"
-            for k, h, s in waves
-        ],
-        "derivativeCurve": [
-            sum(h * k * turn * math.cos(k * turn * (d - s)) for k, h, s in waves)
-            for d in DAY_NUMBERS
-        ],
-    }
-
-
-def find_landmarks(minutes, derivative):
-    """Return the day numbers that get labels on the last tab."""
-    shortest, longest = minutes.index(min(minutes)), minutes.index(max(minutes))
-    middle = (minutes[shortest] + minutes[longest]) / 2
-
-    def closest_to_middle(days):
-        return min(days, key=lambda i: abs(minutes[i] - middle)) + 1
-
-    return {
-        "longest": longest + 1,
-        "shortest": shortest + 1,
-        "middleSpring": closest_to_middle(range(longest)),
-        "middleFall": closest_to_middle(range(longest, DAYS)),
-        "fastestGain": derivative.index(max(derivative)) + 1,
-        "fastestLoss": derivative.index(min(derivative)) + 1,
-    }
+        terms += [lambda d, w=k * turn: math.sin(w * d), lambda d, w=k * turn: math.cos(w * d)]
+        slopes += [
+            lambda d, w=k * turn: w * math.cos(w * d),
+            lambda d, w=k * turn: -w * math.sin(w * d),
+        ]
+    multipliers = least_squares(terms, minutes)
+    one_wave = evaluate(terms[:3], multipliers[:3])
+    sine = describe("Sine", "Fitted sine", one_wave, evaluate(terms, multipliers))
+    return {**sine, "derivative": evaluate(slopes, multipliers)}
 
 
 def build_lesson(minutes):
     """Everything the page needs for one city."""
-    sine = fit_sine(minutes)
+    spring, summer, fall, winter = (day.timetuple().tm_yday for day in SEASON_STARTS)
     return {
         "minutes": minutes,
         "changes": daily_change(minutes),
         "equations": {
             "linear": fit_linear(minutes),
-            "exponential": fit_exponential(minutes),
             "parabola": fit_parabola(minutes),
-            "sine": sine,
+            "sine": fit_sine(minutes),
         },
-        "landmarks": find_landmarks(minutes, sine["derivativeCurve"]),
+        "seasons": {"spring": spring, "summer": summer, "fall": fall, "winter": winter},
     }

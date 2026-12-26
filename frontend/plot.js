@@ -20,17 +20,18 @@ function drawMark(parent, kind, x, y, color, size) {
       stroke: color, "stroke-width": 2.5, "stroke-linecap": "round",
     });
   } else {
-    add(parent, "circle", { cx: x, cy: y, r: size ?? 2.5, fill: color });
+    // The white edge keeps dots separate from each other and from lines.
+    add(parent, "circle", { cx: x, cy: y, r: size ?? 4.5, fill: color, stroke: "white", "stroke-width": 1.5 });
   }
 }
 
 /**
  * Draw a graph inside `container`, replacing what was there.
  *
- * options: label, x: {min, max, ticks: [[value, text]], title}, y: {same}, height,
+ * options: title, label, x: {min, max, ticks: [[value, text]], title}, y: {same}, height,
  *   series: [{kind: "line" | "area" | "dots" | "x", name, color, points: [[x, y]],
- *             width, size, legend, hover}],
- *   guides: [x], notes: [{x, y, text, below, anchor}], describeX(x), describeY(y)
+ *             width, dash, size, legend, hover}],
+ *   guides: [x], notes: [{x, y, lines, below, gap, anchor, dx}], describeX(x), describeY(y)
  */
 export function drawPlot(container, options) {
   const { x, y, series, height = 340 } = options;
@@ -41,6 +42,12 @@ export function drawPlot(container, options) {
 
   container.replaceChildren();
   container.classList.add("plot");
+  if (options.title) {
+    const title = document.createElement("div");
+    title.className = "plot-title";
+    title.textContent = options.title;
+    container.append(title);
+  }
 
   const shown = series.filter((s) => s.legend !== false);
   if (shown.length > 1 || options.showLegend) {
@@ -51,7 +58,7 @@ export function drawPlot(container, options) {
       const key = document.createElementNS(SVG, "svg");
       key.setAttribute("viewBox", "0 0 24 14");
       key.setAttribute("aria-hidden", "true");
-      if (s.kind === "line") add(key, "line", { x1: 1, x2: 23, y1: 7, y2: 7, stroke: s.color, "stroke-width": 4 });
+      if (s.kind === "line") add(key, "line", { x1: 1, x2: 23, y1: 7, y2: 7, stroke: s.color, "stroke-width": 4, "stroke-dasharray": s.dash ? "6 3" : "none" });
       else if (s.kind === "area") add(key, "rect", { x: 2, y: 1, width: 20, height: 12, fill: s.color, opacity: 0.25 });
       else drawMark(key, s.kind, 12, 7, s.color, s.kind === "x" ? 5 : 4);
       item.append(key, s.name);
@@ -95,7 +102,7 @@ export function drawPlot(container, options) {
     if (s.kind === "line") {
       add(marks, "path", {
         d: `M${path}`, fill: "none", stroke: s.color, "stroke-width": s.width ?? 3,
-        "stroke-linejoin": "round", "stroke-linecap": "round",
+        "stroke-linejoin": "round", "stroke-linecap": "round", "stroke-dasharray": s.dash ?? "none",
       });
     } else if (s.kind === "area") {
       const first = toX(s.points[0][0]);
@@ -107,10 +114,11 @@ export function drawPlot(container, options) {
   }
 
   for (const note of options.notes ?? []) {
-    add(svg, "text", {
-      x: toX(note.x) + (note.dx ?? 0), y: toY(note.y) + (note.below ? 24 : -13),
+    const top = toY(note.y) + (note.below ? note.gap ?? 26 : -14 - 19 * (note.lines.length - 1));
+    note.lines.forEach((line, i) => add(svg, "text", {
+      x: toX(note.x) + (note.dx ?? 0), y: top + 19 * i,
       "text-anchor": note.anchor ?? "middle", class: "note",
-    }, note.text);
+    }, line));
   }
 
   addHover(container, svg, options, { toX, toY, bottom, right });
@@ -165,7 +173,7 @@ function addHover(container, svg, options, { toX, toY, bottom, right }) {
     tip.hidden = false;
     const at = (toX(nearest) / WIDTH) * box.width;
     tip.style.left = `${at > box.width / 2 ? at - tip.offsetWidth - 12 : at + 12}px`;
-    tip.style.top = `${svg.offsetTop + 16}px`;
+    tip.style.top = `${box.top - container.getBoundingClientRect().top + 16}px`;
   });
   svg.addEventListener("pointerleave", hide);
 }
